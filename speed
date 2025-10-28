@@ -1,0 +1,35 @@
+local UIS = game:GetService("UserInputService")
+local Players = game:GetService("Players")
+local localPlayer = Players.LocalPlayer
+
+-- Busca o humanoid do jogador dinamicamente com base no nick
+local humanoid = workspace.Entities:WaitForChild(localPlayer.Name):FindFirstChildOfClass("Humanoid")
+
+-- Ajusta o tamanho do HumanoidRootPart de todas as entidades (incluindo o próprio jogador) para 12x12x12
+for _, entity in ipairs(workspace.Entities:GetChildren()) do
+    local hrp = entity:FindFirstChild("HumanoidRootPart")
+    if hrp then
+        hrp.Size = Vector3.new(12, 12, 12)
+    end
+end
+
+local ativo = true
+local debounce = false
+
+UIS.InputBegan:Connect(function(input, gp)
+    if gp then return end
+    if not ativo then return end
+
+    if input.KeyCode == Enum.KeyCode.LeftShift then
+        if debounce then return end
+        debounce = true
+        task.wait(0.0)
+        if ativo and humanoid and humanoid.Parent then
+            humanoid.WalkSpeed = 135
+        end
+        debounce = false
+
+    elseif input.KeyCode == Enum.KeyCode.RightShift then
+        ativo = false
+    end
+end)
